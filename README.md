@@ -31,6 +31,20 @@ naive 随机切分作为对照组保留在代码里，测试专门断言它「�
 
 ---
 
+## 长什么样
+
+两张都是本仓代码跑出来的真实截图（`python -m framelake.cli demo --n 400 --seed 7` 之后再起服务，没有做过任何修饰）。
+
+只读看板（Streamlit，4 个页面：版本列表 / 版本 diff / 质量报告 / 漂移）：
+
+![看板](demo/dashboard.png)
+
+HTTP 接口的交互式文档（FastAPI 自动生成的 OpenAPI）：
+
+![Swagger](demo/swagger.png)
+
+---
+
 ## 目录
 
 - [它做了什么](#它做了什么)
