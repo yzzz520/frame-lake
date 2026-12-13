@@ -9,7 +9,7 @@ description = "Camera multimodal training-data governance platform: content-addr
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "<YOUR NAME>" }]
+authors = [{ name = "Yuan Ze (@yzzz520)" }]
 keywords = ["dataset", "data-governance", "perceptual-hash", "drift", "multimodal"]
 classifiers = [
     "Programming Language :: Python :: 3",

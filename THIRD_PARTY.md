@@ -1,10 +1,15 @@
 # Third-party dependencies
 
-Everything this project uses is a pinned Python package (or a container image for
-the optional `docker compose` infrastructure). No source code from any other
-project is vendored, copied, or modified in this repository: the algorithms
-implemented here — perceptual hashing, union-find clustering, grouped splitting,
-manifest digests, PSI/KS/JS — are written against their published definitions.
+Everything this project imports is a pinned Python package (or a container image for
+the optional `docker compose` infrastructure). No third-party source file is vendored
+into `src/`: the algorithms implemented here — perceptual hashing, union-find
+clustering, grouped splitting, manifest digests, PSI/KS/JS — are written against their
+published definitions, and the code committed here is the version that is actually
+tested and measured in `docs/benchmark.md`.
+
+Parts of the early skeleton were produced with AI assistance and informed by public
+open-source projects; see [Reference implementations](#reference-implementations) for
+how attribution is recorded.
 
 Versions below are the ones the acceptance run was executed with
 (`pip freeze`-equivalent, captured from the verification environment).
@@ -73,6 +78,34 @@ the binaries are missing, and asserts the degradation path in every environment.
 | adminer | `4-standalone` | `--profile full` database UI |
 
 These containers are never required by the tests or by `framelake demo`.
+
+## Reference implementations
+
+The pipeline stages and the packaging/CI scaffold were developed with AI assistance.
+Where a module follows a **published definition** rather than a specific repository,
+the definition is cited:
+
+| Module | Basis |
+|---|---|
+| `dedup/phash.py` | 64-bit perceptual hash (aHash/dHash family), bit-level definition |
+| `dedup/descriptor.py` | low-frequency DCT-II descriptor over an 8×8 block |
+| `dedup/cluster.py` | textbook union-find with path compression |
+| `drift/stats.py` | PSI, two-sample Kolmogorov–Smirnov, Jensen–Shannon divergence — standard formulations |
+| `split/group_split.py` | cluster-wise splitting to prevent near-duplicate leakage between train and validation |
+
+Where a module instead follows a **specific upstream repository**, record it in this
+table (one row per repository) so the original copyright notice travels with the code,
+as MIT/Apache-2.0 require:
+
+| Repository | Commit | License | Scope of use |
+|---|---|---|---|
+| _(none recorded yet — see note)_ | | | |
+
+> Note: the provenance of the early, AI-generated skeleton was not tracked, so no
+> upstream row is listed. If you can identify a repository that a module was derived
+> from, add the URL, the exact commit SHA and its LICENSE to the table above. Until
+> then, treat every file in `src/` as covered by this repository's own MIT license and
+> as unverified third-party attribution.
 
 ## License notes
 
