@@ -33,8 +33,8 @@ GROUP_COLUMNS = ["split", "label", "dimension_bucket"]
 
 def run(spark, features_path: str | Path, output: str | Path):
     """Aggregate the feature table and write the statistics Parquet."""
-    from pyspark.sql import functions as F
-
+    # Validation runs before the pyspark import on purpose: a bad argument should
+    # raise the same error with or without the [spark] extra installed.
     started = time.perf_counter()
     features_dir = Path(features_path)
     if not features_dir.exists():
@@ -43,6 +43,8 @@ def run(spark, features_path: str | Path, output: str | Path):
     row_count = features.count()
     if row_count == 0:
         raise ValueError(f"feature dataset is empty: {features_path}")
+
+    from pyspark.sql import functions as F
 
     split_totals = features.groupBy("split").agg(F.count("*").alias("split_total"))
 

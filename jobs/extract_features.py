@@ -91,8 +91,8 @@ def _process_row(row):
 
 def run(spark, frames_path: str | Path, output: str | Path, partitions: int = 4):
     """Read the frame index, extract features, write partitioned Parquet."""
-    from pyspark.sql import functions as F
-
+    # Validation runs before the pyspark import on purpose: a bad argument should
+    # raise the same error with or without the [spark] extra installed.
     if partitions <= 0:
         raise ValueError("partitions must be positive")
     frames_file = Path(frames_path)
@@ -108,6 +108,8 @@ def run(spark, frames_path: str | Path, output: str | Path, partitions: int = 4)
 
     # More slices than executors is fine (task-level parallelism); this keeps one
     # JVM from serialising a 500-row batch into a single task.
+    from pyspark.sql import functions as F
+
     frame_rows = frames.repartition(max(1, int(partitions)))
     extracted = frame_rows.rdd.map(process_index_row)
     features = spark.createDataFrame(extracted, schema=output_schema)
