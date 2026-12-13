@@ -1,0 +1,94 @@
+name: frame-lake
+
+# Default profile: PostgreSQL + MinIO (S3 API) + one-shot bucket initialiser.
+# `--profile full` additionally starts a database UI for screenshots.
+#
+#   docker compose config
+#   docker compose up -d
+#   docker compose --profile full up -d
+#
+# Everything here is infrastructure only: the application, its tests and the
+# demo all run against SQLite and need no container.
+
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 5s
+  timeout: 5s
+  retries: 12
+  start_period: 10s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-framelake}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-framelake_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-framelake}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-framelake} -d ${POSTGRES_DB:-framelake}"]
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-framelake}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-framelake_dev_password}
+      MINIO_BROWSER: ${MINIO_BROWSER:-on}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      <<: *healthcheck-defaults
+      test:
+        [
+          "CMD-SHELL",
+          "mc ready local || exit 1",
+        ]
+
+  minio-init:
+    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mc alias set local "http://minio:9000" "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"
+        mc mb --ignore-existing "local/$${MINIO_BUCKET}"
+        mc anonymous set none "local/$${MINIO_BUCKET}" || true
+        mc ls "local/$${MINIO_BUCKET}"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-framelake}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-framelake_dev_password}
+      MINIO_BUCKET: ${MINIO_BUCKET:-framelake-assets}
+
+  adminer:
+    image: adminer:4-standalone
+    profiles: ["full"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: ${ADMINER_DESIGN:-dracula}
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+
+volumes:
+  pgdata:
+    name: framelake_pgdata
+  miniodata:
+    name: framelake_miniodata

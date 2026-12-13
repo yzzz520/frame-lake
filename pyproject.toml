@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "frame-lake"
+version = "0.1.0"
+description = "Camera multimodal training-data governance platform: content-addressed ingest, quality gate, near-dup clustering, leak-free grouped splits, immutable versions, lineage, drift monitoring."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "<YOUR NAME>" }]
+keywords = ["dataset", "data-governance", "perceptual-hash", "drift", "multimodal"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "pydantic>=2.5",
+    "pydantic-settings>=2.1",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.1",
+    "httpx>=0.26",
+    "pyyaml>=6.0",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+# Batch ETL / feature extraction on the warehouse side (reproduces docs/benchmark.md §9).
+spark = ["pyspark>=4.0"]
+# Read-only dashboard (reproduces the pages described in docs/spark.md).
+viz = ["streamlit>=1.30"]
+# Small-model training experiment (reproduces docs/training-experiment.md).
+# CPU wheels are enough; no CUDA, no pretrained weights.
+train = ["torch>=2.2", "torchvision>=0.17"]
+
+[project.scripts]
+framelake = "framelake.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/framelake"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.framelake]
+# 说明性配置；运行时以环境变量 / .env 为准（见 src/framelake/config.py）

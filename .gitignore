@@ -1,0 +1,61 @@
+# ---- python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# ---- tooling ----
+.pytest_cache/
+.pytest_cache
+.mypy_cache/
+.ruff_cache/
+.uvcache/
+.uv-cache/
+.tmp/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ---- model weights / checkpoints ----
+*.pth
+*.pt
+*.ckpt
+checkpoints/
+
+# ---- runtime artifacts ----
+var/
+data/
+*.db
+*.sqlite3
+*.db-journal
+*.db-wal
+pytest-of-*/
+resume-projects-*/
+
+# ---- local configuration / secrets ----
+.env
+.env.local
+*.pem
+*.key
+
+# ---- editors / OS ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- runtime leftovers (spark JNI temp / harness path residue) ----
+tmp*/
+UsersYDocuments*/
+spark-warehouse/
+.tmp/
+
